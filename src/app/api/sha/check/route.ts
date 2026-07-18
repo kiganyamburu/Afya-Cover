@@ -1,10 +1,19 @@
 import { NextResponse } from 'next/server';
-import { readDB, writeDB, decryptData, encryptData, logAuditAction, Member } from '@/lib/db';
+import { 
+  prisma, 
+  decryptData, 
+  encryptData, 
+  logAuditAction, 
+  getMemberById, 
+  findMemberByNationalId, 
+  updateMemberProfile,
+  createUser,
+  createMemberProfile
+} from '@/lib/db';
 
-// Helper to calculate SHIF band
 export function calculateSHIFContribution(gross: number): number {
   const percentage = gross * 0.0275;
-  const contribution = Math.max(300, percentage); // minimum 300 KSh
+  const contribution = Math.max(300, percentage);
   return Math.round(contribution);
 }
 
@@ -12,7 +21,6 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { nationalId, checkOnly, memberId, kraPin, grossIncome, dependants, action } = body;
-    const db = readDB();
 
     // 1. If it's a simple status check
     if (checkOnly) {
@@ -20,14 +28,14 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'National ID is required' }, { status: 400 });
       }
 
-      // Search database for matching national ID (decrypt first)
-      const foundMember = db.members.find(
-        (m) => decryptData(m.nationalId) === nationalId.trim()
-      );
+      // Search PostgreSQL for matching national ID (using deterministic lookup helper)
+      const foundMember = await findMemberByNationalId(nationalId);
 
       if (foundMember) {
         // Resolve member name from user table
-        const user = db.users.find((u) => u.id === foundMember.id);
+        const user = await prisma.user.findUnique({
+          where: { id: foundMember.id }
+        });
         return NextResponse.json({
           registered: true,
           name: user ? user.name : 'Unknown Member',
@@ -55,60 +63,65 @@ export async function POST(request: Request) {
       }
 
       // Check if national ID already registered by someone else
-      const dup = db.members.find(
-        (m) => m.id !== memberId && decryptData(m.nationalId) === nationalId.trim()
-      );
-      if (dup) {
+      const dup = await findMemberByNationalId(nationalId);
+      if (dup && dup.id !== memberId) {
         return NextResponse.json({ error: 'This National ID is already registered.' }, { status: 400 });
       }
 
-      const memberIndex = db.members.findIndex((m) => m.id === memberId);
-      if (memberIndex === -1) {
+      const member = await getMemberById(memberId);
+      if (!member) {
         return NextResponse.json({ error: 'Member profile not found.' }, { status: 404 });
       }
 
       const gross = parseFloat(grossIncome) || 0;
       const band = calculateSHIFContribution(gross);
 
-      // Update member details
-      db.members[memberIndex].nationalId = encryptData(nationalId.trim());
-      db.members[memberIndex].kraPin = encryptData(kraPin.trim());
-      db.members[memberIndex].grossIncome = gross;
-      db.members[memberIndex].contributionBand = band;
-      db.members[memberIndex].shaStatus = 'REGISTERED'; // Registered but unpaid yet
-      db.members[memberIndex].dependants = dependants || [];
+      // Update member details in PostgreSQL
+      const updatedMember = await updateMemberProfile(memberId, {
+        nationalId: encryptData(nationalId.trim()),
+        kraPin: encryptData(kraPin.trim()),
+        grossIncome: gross,
+        contributionBand: band,
+        shaStatus: 'REGISTERED',
+        dependants: dependants || []
+      });
 
-      // Update user name in users table if needed
-      const userIndex = db.users.findIndex((u) => u.id === memberId);
-      if (userIndex !== -1) {
-        logAuditAction(
+      // Log audit
+      const user = await prisma.user.findUnique({ where: { id: memberId } });
+      if (user) {
+        await logAuditAction(
           'SHA_ENROLL',
           'member',
           memberId,
           `Completed SHA/SHIF enrollment. Band KSh ${band}/mo. Dependants count: ${dependants?.length || 0}`,
-          db.users[userIndex].name
+          user.name
         );
       }
 
-      writeDB(db);
       return NextResponse.json({
         success: true,
-        member: db.members[memberIndex]
+        member: updatedMember
       });
     }
 
     // 3. List Employer Roster
     if (action === 'list_roster') {
       const { employerId } = body;
-      const employer = db.employers.find((e) => e.id === employerId);
+      const employer = await prisma.employer.findUnique({
+        where: { id: employerId }
+      });
       if (!employer) {
         return NextResponse.json({ error: 'Employer not found.' }, { status: 404 });
       }
 
-      const rosterMembers = db.members.filter((m) => m.employerId === employerId);
-      const employees = rosterMembers.map((m) => {
-        const u = db.users.find((user) => user.id === m.id);
-        return {
+      const rosterMembers = await prisma.member.findMany({
+        where: { employerId }
+      });
+
+      const employees = [];
+      for (const m of rosterMembers) {
+        const u = await prisma.user.findUnique({ where: { id: m.id } });
+        employees.push({
           id: m.id,
           name: u ? u.name : 'Employee',
           phone: m.phone,
@@ -116,8 +129,8 @@ export async function POST(request: Request) {
           grossIncome: m.grossIncome,
           contributionBand: m.contributionBand,
           shaStatus: m.shaStatus
-        };
-      });
+        });
+      }
 
       return NextResponse.json({
         success: true,
@@ -135,13 +148,13 @@ export async function POST(request: Request) {
       const newUserId = `usr_${Date.now()}`;
 
       // Check duplicate national id
-      const dup = db.members.find((m) => decryptData(m.nationalId) === nationalId.trim());
+      const dup = await findMemberByNationalId(nationalId);
       if (dup) {
         return NextResponse.json({ error: 'National ID is already registered.' }, { status: 400 });
       }
 
-      // Add to users
-      db.users.push({
+      // Add to users table
+      await createUser({
         id: newUserId,
         name,
         email: `${name.toLowerCase().replace(/[^a-z]/g, '')}@company.co.ke`,
@@ -150,8 +163,8 @@ export async function POST(request: Request) {
         passwordHash: 'employee123'
       });
 
-      // Add to members
-      db.members.push({
+      // Add to members table
+      await createMemberProfile({
         id: newUserId,
         nationalId: encryptData(nationalId.trim()),
         kraPin: encryptData('PENDING'),
@@ -160,18 +173,18 @@ export async function POST(request: Request) {
         employerId,
         shaStatus: 'REGISTERED',
         grossIncome: gross,
-        contributionBand: band,
-        dependants: [],
-        supplementaryCovers: []
+        contributionBand: band
       });
 
       // Increment employer count
-      const empIndex = db.employers.findIndex((e) => e.id === employerId);
-      if (empIndex !== -1) {
-        db.employers[empIndex].employeesCount += 1;
-      }
+      await prisma.employer.update({
+        where: { id: employerId },
+        data: {
+          employeesCount: { increment: 1 }
+        }
+      });
 
-      logAuditAction(
+      await logAuditAction(
         'EMPLOYEE_MANUAL_ADD',
         'member',
         newUserId,
@@ -179,7 +192,6 @@ export async function POST(request: Request) {
         'HR Admin'
       );
 
-      writeDB(db);
       return NextResponse.json({ success: true });
     }
 
@@ -189,8 +201,8 @@ export async function POST(request: Request) {
       const lines = csvText.split('\n');
       let addedCount = 0;
 
-      const empIndex = db.employers.findIndex((e) => e.id === employerId);
-      if (empIndex === -1) {
+      const employer = await prisma.employer.findUnique({ where: { id: employerId } });
+      if (!employer) {
         return NextResponse.json({ error: 'Employer not found' }, { status: 404 });
       }
 
@@ -204,14 +216,14 @@ export async function POST(request: Request) {
         const tel = cols[2].trim();
         const sal = parseFloat(cols[3].trim()) || 0;
 
-        // Skip if ID already exists to avoid collisions in demo
-        const dup = db.members.find((m) => decryptData(m.nationalId) === natId);
+        // Skip if ID already exists to avoid collisions
+        const dup = await findMemberByNationalId(natId);
         if (dup) continue;
 
         const newUserId = `usr_bulk_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
         const band = calculateSHIFContribution(sal);
 
-        db.users.push({
+        await createUser({
           id: newUserId,
           name,
           email: `${name.toLowerCase().replace(/[^a-z]/g, '')}@company.co.ke`,
@@ -220,7 +232,7 @@ export async function POST(request: Request) {
           passwordHash: 'employee123'
         });
 
-        db.members.push({
+        await createMemberProfile({
           id: newUserId,
           nationalId: encryptData(natId),
           kraPin: encryptData('PENDING'),
@@ -229,17 +241,21 @@ export async function POST(request: Request) {
           employerId,
           shaStatus: 'REGISTERED',
           grossIncome: sal,
-          contributionBand: band,
-          dependants: [],
-          supplementaryCovers: []
+          contributionBand: band
         });
 
         addedCount++;
       }
 
-      db.employers[empIndex].employeesCount += addedCount;
+      // Update employer count
+      await prisma.employer.update({
+        where: { id: employerId },
+        data: {
+          employeesCount: { increment: addedCount }
+        }
+      });
 
-      logAuditAction(
+      await logAuditAction(
         'EMPLOYER_BULK_CSV',
         'employer',
         employerId,
@@ -247,7 +263,6 @@ export async function POST(request: Request) {
         'HR Admin'
       );
 
-      writeDB(db);
       return NextResponse.json({ success: true, count: addedCount });
     }
 

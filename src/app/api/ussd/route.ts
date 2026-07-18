@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
-import { readDB, writeDB, decryptData, logAuditAction, Dependant } from '@/lib/db';
+import { 
+  prisma, 
+  decryptData, 
+  encryptData, 
+  logAuditAction, 
+  findMemberByNationalId, 
+  updateMemberProfile 
+} from '@/lib/db';
 import { calculateSHIFContribution } from '../sha/check/route';
 
 export async function POST(request: Request) {
   try {
-    // In Africa's Talking USSD, parameters are sent as URL-encoded or JSON. We support both.
     let body: any = {};
     const contentType = request.headers.get('content-type') || '';
     if (contentType.includes('application/x-www-form-urlencoded')) {
@@ -18,7 +24,6 @@ export async function POST(request: Request) {
 
     const { text = '', phoneNumber = '', sessionId = '' } = body;
     const steps = text ? text.split('*') : [];
-    const db = readDB();
 
     let responseText = '';
 
@@ -40,9 +45,9 @@ export async function POST(request: Request) {
         responseText = 'CON Enter National ID Number:';
       } else {
         const idInput = steps[1].trim();
-        const member = db.members.find((m) => decryptData(m.nationalId) === idInput);
+        const member = await findMemberByNationalId(idInput);
         if (member) {
-          const user = db.users.find((u) => u.id === member.id);
+          const user = await prisma.user.findUnique({ where: { id: member.id } });
           responseText = `END Name: ${user ? user.name : 'Member'}
 SHIF Status: ${member.shaStatus}
 Gross Declared: KSh ${member.grossIncome}
@@ -84,55 +89,66 @@ Enter M-Pesa Number (e.g. 0712345678):`;
         else if (planChoice === '2') { planKey = 'inpatient'; amount = 1200; }
         else if (planChoice === '3') { planKey = 'telemedicine'; amount = 300; }
 
-        // Find member by their USSD Dialing phone number
-        const callerPhone = '+' + phoneNumber.replace(/^\+/, ''); // standardise format
-        // For testing, check if user exists with callerPhone or let them fallback
-        const user = db.users.find((u) => u.phone === callerPhone || u.phone.includes(mpesaPhone.slice(-9)));
-        const member = user ? db.members.find((m) => m.id === user.id) : db.members[0]; // fallback to karanaj for demo
+        // Find member by caller phone
+        const callerPhone = '+' + phoneNumber.replace(/^\+/, '');
+        let user = await prisma.user.findFirst({
+          where: {
+            OR: [
+              { phone: callerPhone },
+              { phone: { endsWith: mpesaPhone.slice(-9) } }
+            ]
+          }
+        });
+
+        // Demo fallback to seed user if caller is not registered yet
+        const member = user 
+          ? await prisma.member.findUnique({ where: { id: user.id } })
+          : await prisma.member.findUnique({ where: { id: 'usr_member1' } }); // Karanja
 
         if (member) {
-          // Trigger a mock M-Pesa STK Push internally
           const transactionCode = 'MPX' + Math.random().toString(36).substring(2, 9).toUpperCase();
-          const contributionId = `tx_ussd_${Date.now()}`;
           
-          db.contributions.push({
-            id: contributionId,
-            policyId: planKey,
-            memberId: member.id,
-            employerId: member.employerId,
-            amount,
-            period: new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' }),
-            paymentMethod: 'mpesa',
-            transactionCode,
-            status: 'COMPLETED',
-            timestamp: new Date().toISOString()
+          await prisma.contribution.create({
+            data: {
+              policyId: planKey,
+              memberId: member.id,
+              employerId: member.employerId,
+              amount,
+              period: new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' }),
+              paymentMethod: 'mpesa',
+              transactionCode,
+              status: 'COMPLETED'
+            }
           });
 
-          // Activate cover
-          const existingCoverIndex = member.supplementaryCovers.findIndex((c) => c.planType === planKey);
+          // Activate cover in supplementaryCovers Json
+          const covers = Array.isArray(member.supplementaryCovers) ? (member.supplementaryCovers as any[]) : [];
+          const existingCoverIndex = covers.findIndex((c) => c.planType === planKey);
+          
           const newCover = {
-            planType: planKey as any,
-            planTier: 'silver' as any,
+            planType: planKey,
+            planTier: 'silver',
             premium: amount,
             startDate: new Date().toISOString().split('T')[0],
-            status: 'ACTIVE' as const
+            status: 'ACTIVE'
           };
 
           if (existingCoverIndex !== -1) {
-            member.supplementaryCovers[existingCoverIndex] = newCover;
+            covers[existingCoverIndex] = newCover;
           } else {
-            member.supplementaryCovers.push(newCover);
+            covers.push(newCover);
           }
 
-          logAuditAction(
+          await updateMemberProfile(member.id, { supplementaryCovers: covers });
+
+          await logAuditAction(
             'USSD_PAYMENT',
             'contribution',
-            contributionId,
+            `tx_ussd_${Date.now()}`,
             `Paid KSh ${amount} for ${planKey} cover via USSD.`,
             user ? user.name : 'USSD Caller'
           );
 
-          writeDB(db);
           responseText = `END M-Pesa STK Push sent to ${mpesaPhone}.
 Once PIN is entered, ${planKey} cover will activate. Transaction: ${transactionCode}`;
         } else {
@@ -147,12 +163,16 @@ Once PIN is entered, ${planKey} cover will activate. Transaction: ${transactionC
         responseText = 'CON Enter National ID Number:';
       } else {
         const idInput = steps[1].trim();
-        const member = db.members.find((m) => decryptData(m.nationalId) === idInput);
+        const member = await findMemberByNationalId(idInput);
         if (member) {
-          const claims = db.claims.filter((c) => c.memberId === member.id);
+          const claims = await prisma.claim.findMany({
+            where: { memberId: member.id },
+            orderBy: { createdAt: 'desc' },
+            take: 1
+          });
+
           if (claims.length > 0) {
-            // Sort by service date
-            const latest = claims.sort((a, b) => b.id.localeCompare(a.id))[0];
+            const latest = claims[0];
             responseText = `END Latest Claim Tracker:
 ID: ${latest.id}
 Provider: ${latest.providerName}
@@ -185,33 +205,33 @@ Comments: ${latest.comments || 'Pending review'}`;
         if (relChoice === '1') relationship = 'spouse';
         else if (relChoice === '3') relationship = 'parent';
 
-        // Find member by their USSD caller phone
+        // Find member by caller phone
         const cleanPhone = '+' + phoneNumber.replace(/^\+/, '');
-        const user = db.users.find((u) => u.phone === cleanPhone);
-        const member = user ? db.members.find((m) => m.id === user.id) : null;
+        const user = await prisma.user.findFirst({ where: { phone: cleanPhone } });
+        const member = user ? await prisma.member.findUnique({ where: { id: user.id } }) : null;
 
         if (member) {
           const depId = `dep_ussd_${Date.now()}`;
-          const newDep: Dependant = {
+          const deps = Array.isArray(member.dependants) ? (member.dependants as any[]) : [];
+          deps.push({
             id: depId,
             name: depName,
             relationship,
-            dob: '2000-01-01' // placeholder
-          };
+            dob: '2000-01-01'
+          });
           
-          member.dependants.push(newDep);
-          logAuditAction(
+          await updateMemberProfile(member.id, { dependants: deps });
+          
+          await logAuditAction(
             'USSD_ADD_DEPENDANT',
             'member',
             member.id,
             `Registered dependant ${depName} (${relationship}) via USSD`,
             user?.name || 'USSD'
           );
-          writeDB(db);
 
           responseText = `END Dependant ${depName} (${relationship}) registered successfully to your profile.`;
         } else {
-          // For sandbox simplicity, fallback to Karanja if user dialing is not found, but tell them
           responseText = `END Error: Caller phone (${cleanPhone}) is not registered. Please log in on the web to associate your phone.`;
         }
       }

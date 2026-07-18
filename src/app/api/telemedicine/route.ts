@@ -1,19 +1,25 @@
 import { NextResponse } from 'next/server';
-import { readDB, writeDB, encryptData, logAuditAction, Consultation } from '@/lib/db';
+import { 
+  prisma, 
+  encryptData, 
+  logAuditAction, 
+  getMemberById, 
+  createConsultation 
+} from '@/lib/db';
 
 export async function POST(request: Request) {
   try {
     const { memberId, action, providerId, doctorName, notes, diagnosis, prescription, durationMinutes } = await request.json();
-    const db = readDB();
 
-    const member = db.members.find((m) => m.id === memberId);
+    const member = await getMemberById(memberId);
     if (!member) {
       return NextResponse.json({ error: 'Member not found.' }, { status: 404 });
     }
 
     // Gate access: must have active SHA or active supplementary cover of type telemedicine
     const hasActiveSHA = member.shaStatus === 'ACTIVE';
-    const hasActiveTelemed = member.supplementaryCovers.some(
+    const covers = Array.isArray(member.supplementaryCovers) ? (member.supplementaryCovers as any[]) : [];
+    const hasActiveTelemed = covers.some(
       (c) => c.planType === 'telemedicine' && c.status === 'ACTIVE'
     );
 
@@ -27,11 +33,10 @@ export async function POST(request: Request) {
     }
 
     if (action === 'start_call') {
-      // Simulate generating Agora or Twilio session details
       const roomId = `room_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
       const token = `token_agora_mock_${Math.random().toString(36).substring(7)}`;
       
-      logAuditAction(
+      await logAuditAction(
         'TELEMEDICINE_START',
         'telemedicine',
         roomId,
@@ -52,37 +57,32 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Missing consultation details' }, { status: 400 });
       }
 
-      const consultationId = `con_${Date.now()}`;
-      const user = db.users.find((u) => u.id === memberId);
+      const user = await prisma.user.findUnique({ where: { id: memberId } });
       const memberName = user ? user.name : 'Unknown Member';
 
-      const newConsultation: Consultation = {
-        id: consultationId,
+      // Insert consultation details in PostgreSQL
+      const consultation = await createConsultation({
         memberId,
         memberName,
         providerId,
         doctorName: doctorName || 'Dr. Kiprop Bett',
-        date: new Date().toISOString(),
-        notes: encryptData(notes), // compliance encryption
+        notes: encryptData(notes),
         diagnosis,
         prescription: prescription || 'None',
-        linkedClaimId: null,
         durationMinutes: parseInt(durationMinutes) || 10
-      };
+      });
 
-      db.consultations.push(newConsultation);
-      logAuditAction(
+      await logAuditAction(
         'TELEMEDICINE_COMPLETED',
         'telemedicine',
-        consultationId,
-        `Consultation complete. Diagnosis: ${diagnosis}. Linked: ${consultationId}`,
+        consultation.id,
+        `Consultation complete. Diagnosis: ${diagnosis}`,
         doctorName || 'Doctor'
       );
 
-      writeDB(db);
       return NextResponse.json({
         success: true,
-        consultation: newConsultation
+        consultation
       });
     }
 

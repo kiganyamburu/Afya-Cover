@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
-import { readDB, writeDB, logAuditAction, Contribution, SupplementaryCover } from '@/lib/db';
+import { 
+  prisma, 
+  logAuditAction, 
+  createContribution, 
+  getMemberById, 
+  updateMemberProfile 
+} from '@/lib/db';
 
 export async function POST(request: Request) {
   try {
     const { memberId, amount, type, planTier, forceFail } = await request.json();
-    const db = readDB();
 
     // Generate mock transaction code
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -15,15 +20,17 @@ export async function POST(request: Request) {
 
     const contributionId = `tx_${Date.now()}`;
 
-    // Handle Group Remittance
+    // 1. Handle Corporate Group Remittance
     if (type === 'SHIF_GROUP') {
-      const employer = db.employers.find((e) => e.id === memberId);
+      const employer = await prisma.employer.findUnique({
+        where: { id: memberId }
+      });
       if (!employer) {
         return NextResponse.json({ error: 'Employer not found' }, { status: 404 });
       }
 
-      const newContribution: Contribution = {
-        id: contributionId,
+      // Record contribution in PostgreSQL
+      const contribution = await createContribution({
         policyId: 'SHIF_GROUP',
         memberId, // employer user id
         employerId: memberId,
@@ -31,65 +38,56 @@ export async function POST(request: Request) {
         period: new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' }),
         paymentMethod: 'mpesa',
         transactionCode,
-        status: forceFail ? 'FAILED' : 'COMPLETED',
-        timestamp: new Date().toISOString()
-      };
-
-      db.contributions.push(newContribution);
+        status: forceFail ? 'FAILED' : 'COMPLETED'
+      });
 
       if (forceFail) {
-        logAuditAction(
+        await logAuditAction(
           'PAYMENT_FAILED',
           'contribution',
           contributionId,
           `M-Pesa corporate group payment of KSh ${amount} failed`,
           employer.companyName
         );
-        writeDB(db);
         return NextResponse.json({
           success: false,
-          error: 'M-Pesa transaction cancelled by HR admin or insufficient corporate funds.',
-          contribution: newContribution
+          error: 'M-Pesa transaction cancelled by HR admin.',
+          contribution
         });
       }
 
-      // Bulk activate SHIF for all employee members
-      let updatedCount = 0;
-      db.members.forEach((m, idx) => {
-        if (m.employerId === memberId) {
-          db.members[idx].shaStatus = 'ACTIVE';
-          updatedCount++;
-        }
+      // Bulk activate SHIF in PostgreSQL for all employee members linked to this employer
+      const updateRes = await prisma.member.updateMany({
+        where: { employerId: memberId },
+        data: { shaStatus: 'ACTIVE' }
       });
 
-      logAuditAction(
+      await logAuditAction(
         'SHIF_GROUP_PAYMENT',
         'contribution',
-        contributionId,
-        `Paid corporate group SHIF contributions of KSh ${amount} via M-Pesa. Activated ${updatedCount} employees.`,
+        contribution.id,
+        `Paid corporate group SHIF contributions of KSh ${amount} via M-Pesa. Activated ${updateRes.count} employees.`,
         employer.companyName
       );
 
-      writeDB(db);
       return NextResponse.json({
         success: true,
         transactionCode,
-        contribution: newContribution
+        contribution
       });
     }
 
-    // Individual Member Payment
-    const memberIndex = db.members.findIndex((m) => m.id === memberId);
-    if (memberIndex === -1) {
+    // 2. Individual Member Payment
+    const member = await getMemberById(memberId);
+    if (!member) {
       return NextResponse.json({ error: 'Member profile not found' }, { status: 404 });
     }
 
-    const member = db.members[memberIndex];
-    const user = db.users.find((u) => u.id === memberId);
+    const user = await prisma.user.findUnique({ where: { id: memberId } });
     const userName = user ? user.name : 'Unknown';
 
-    const newContribution: Contribution = {
-      id: contributionId,
+    // Record contribution in PostgreSQL
+    const contribution = await createContribution({
       policyId: type === 'SHIF' ? 'SHIF' : type,
       memberId,
       employerId: member.employerId,
@@ -97,42 +95,46 @@ export async function POST(request: Request) {
       period: new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' }),
       paymentMethod: 'mpesa',
       transactionCode,
-      status: forceFail ? 'FAILED' : 'COMPLETED',
-      timestamp: new Date().toISOString()
-    };
-
-    db.contributions.push(newContribution);
+      status: forceFail ? 'FAILED' : 'COMPLETED'
+    });
 
     if (forceFail) {
-      logAuditAction(
+      await logAuditAction(
         'PAYMENT_FAILED',
         'contribution',
         contributionId,
         `M-Pesa STK Push payment of KSh ${amount} failed`,
         userName
       );
-      writeDB(db);
       return NextResponse.json({
         success: false,
         error: 'M-Pesa transaction cancelled by user.',
-        contribution: newContribution
+        contribution
       });
     }
 
     if (type === 'SHIF') {
-      db.members[memberIndex].shaStatus = 'ACTIVE';
-      logAuditAction(
+      // Set SHIF cover to active
+      await updateMemberProfile(memberId, { shaStatus: 'ACTIVE' });
+      
+      await logAuditAction(
         'SHIF_PAYMENT',
         'contribution',
-        contributionId,
+        contribution.id,
         `Paid SHIF Contribution of KSh ${amount} via M-Pesa. Status set to ACTIVE.`,
         userName
       );
     } else {
+      // It is a supplementary cover, update Member JSON Array in Postgres
       const coverType = type as 'inpatient' | 'outpatient' | 'maternity' | 'dental_optical' | 'telemedicine';
-      const existingCoverIndex = member.supplementaryCovers.findIndex((c) => c.planType === coverType);
       
-      const newCover: SupplementaryCover = {
+      const covers = Array.isArray(member.supplementaryCovers) 
+        ? (member.supplementaryCovers as any[]) 
+        : [];
+      
+      const existingCoverIndex = covers.findIndex((c) => c.planType === coverType);
+      
+      const newCover = {
         planType: coverType,
         planTier: planTier || 'silver',
         premium: amount,
@@ -141,25 +143,26 @@ export async function POST(request: Request) {
       };
 
       if (existingCoverIndex !== -1) {
-        db.members[memberIndex].supplementaryCovers[existingCoverIndex] = newCover;
+        covers[existingCoverIndex] = newCover;
       } else {
-        db.members[memberIndex].supplementaryCovers.push(newCover);
+        covers.push(newCover);
       }
 
-      logAuditAction(
+      await updateMemberProfile(memberId, { supplementaryCovers: covers });
+
+      await logAuditAction(
         'SUPPLEMENTARY_PAYMENT',
         'contribution',
-        contributionId,
+        contribution.id,
         `Purchased ${coverType} (${planTier}) cover for KSh ${amount} via M-Pesa.`,
         userName
       );
     }
 
-    writeDB(db);
     return NextResponse.json({
       success: true,
       transactionCode,
-      contribution: newContribution
+      contribution
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

@@ -1,19 +1,19 @@
-import fs from 'fs';
-import path from 'path';
+import { PrismaClient } from '@prisma/client';
 
-// Define DB Path
-const DB_FILE = path.join(process.cwd(), 'db.json');
+// Prisma Client Singleton to prevent hot-reloading client exhaustion in dev
+const prismaClientSingleton = () => {
+  return new PrismaClient();
+};
 
-// Interfaces matching data model
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  role: 'member' | 'employer' | 'admin' | 'provider';
-  passwordHash: string; // Simplified for MVP
+declare global {
+  var prismaGlobal: undefined | ReturnType<typeof prismaClientSingleton>;
 }
 
+export const prisma = globalThis.prismaGlobal ?? prismaClientSingleton();
+
+if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = prisma;
+
+// Types matching database schemas for compile stability
 export interface Dependant {
   id: string;
   name: string;
@@ -31,95 +31,17 @@ export interface SupplementaryCover {
 }
 
 export interface Member {
-  id: string; // matches user.id
-  nationalId: string; // Encrypted in storage
-  kraPin: string; // Encrypted in storage
+  id: string;
+  nationalId: string;
+  kraPin: string;
   phone: string;
   email: string;
   employerId: string | null;
-  shaStatus: 'UNREGISTERED' | 'REGISTERED' | 'ACTIVE'; // ACTIVE means SHIF contributions are up-to-date
-  contributionBand: number; // monthly contribution in KSh (min 300, 2.75% of gross)
+  shaStatus: 'UNREGISTERED' | 'REGISTERED' | 'ACTIVE';
   grossIncome: number;
+  contributionBand: number;
   dependants: Dependant[];
   supplementaryCovers: SupplementaryCover[];
-}
-
-export interface Employer {
-  id: string; // matches user.id
-  companyName: string;
-  kraPin: string;
-  businessRegNo: string;
-  employeesCount: number;
-}
-
-export interface Contribution {
-  id: string;
-  policyId: string; // memberId (SHIF) or supplementary cover type
-  memberId: string;
-  employerId: string | null;
-  amount: number;
-  period: string; // e.g. "July 2026"
-  paymentMethod: 'mpesa' | 'bank_transfer' | 'payroll_remittance';
-  transactionCode: string;
-  status: 'PENDING' | 'COMPLETED' | 'FAILED';
-  timestamp: string;
-}
-
-export interface ClaimStatusHistory {
-  status: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'PAID';
-  timestamp: string;
-  updatedBy: string;
-  comment: string;
-}
-
-export interface Claim {
-  id: string;
-  memberId: string;
-  memberName: string;
-  policyType: 'SHIF' | 'supplementary';
-  planType?: string; // e.g. inpatient, outpatient
-  amount: number;
-  dateOfService: string;
-  diagnosis: string; // Encrypted in storage
-  providerName: string;
-  documentName: string; // receipt file mock
-  status: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'PAID';
-  statusHistory: ClaimStatusHistory[];
-  comments: string;
-}
-
-export interface Consultation {
-  id: string;
-  memberId: string;
-  memberName: string;
-  providerId: string; // doctor user id
-  doctorName: string;
-  date: string;
-  notes: string; // Encrypted in storage
-  diagnosis: string;
-  prescription: string;
-  linkedClaimId: string | null;
-  durationMinutes: number;
-}
-
-export interface AuditLog {
-  id: string;
-  timestamp: string;
-  action: string;
-  entityType: 'claim' | 'contribution' | 'member' | 'employer' | 'telemedicine';
-  entityId: string;
-  details: string;
-  performedBy: string;
-}
-
-export interface DatabaseSchema {
-  users: User[];
-  members: Member[];
-  employers: Employer[];
-  contributions: Contribution[];
-  claims: Claim[];
-  consultations: Consultation[];
-  auditLogs: AuditLog[];
 }
 
 // Basic Mock Encryption to comply with Kenya Data Protection Act 2019
@@ -132,245 +54,230 @@ export function decryptData(encryptedText: string): string {
   if (!encryptedText) return '';
   if (encryptedText.startsWith('SECURE_ENC:')) {
     const encoded = encryptedText.replace('SECURE_ENC:', '');
-    return Buffer.from(encoded, 'base64').toString('utf-8');
+    try {
+      return Buffer.from(encoded, 'base64').toString('utf-8');
+    } catch (e) {
+      return encryptedText;
+    }
   }
   return encryptedText;
 }
 
-// Initial Database Seeding
-const SEED_DATA: DatabaseSchema = {
-  users: [
-    {
-      id: 'usr_admin1',
-      name: 'Adjudicator Jane',
-      email: 'jane.admin@afyacover.co.ke',
-      phone: '+254711000001',
-      role: 'admin',
-      passwordHash: 'admin123'
-    },
-    {
-      id: 'usr_doc1',
-      name: 'Dr. Kiprop Bett',
-      email: 'dr.kiprop@afyacover.co.ke',
-      phone: '+254722000002',
-      role: 'provider',
-      passwordHash: 'doc123'
-    },
-    {
-      id: 'usr_employer1',
-      name: 'Maji Safi HR Admin',
-      email: 'hr@majisafi.co.ke',
-      phone: '+254733000003',
-      role: 'employer',
-      passwordHash: 'hr123'
-    },
-    {
-      id: 'usr_member1',
-      name: 'Karanja Njoroge',
-      email: 'karanja@gmail.com',
-      phone: '+254712345678',
-      role: 'member',
-      passwordHash: 'member123'
-    },
-    {
-      id: 'usr_member2',
-      name: 'Amina Omondi',
-      email: 'amina@gmail.com',
-      phone: '+254798765432',
-      role: 'member',
-      passwordHash: 'member123'
-    }
-  ],
-  members: [
-    {
-      id: 'usr_member1',
-      nationalId: encryptData('12345678'),
-      kraPin: encryptData('A001234567Z'),
-      phone: '+254712345678',
-      email: 'karanja@gmail.com',
-      employerId: 'usr_employer1',
-      shaStatus: 'ACTIVE',
-      grossIncome: 60000,
-      contributionBand: 1650, // 2.75% of 60k
-      dependants: [
-        { id: 'dep_1', name: 'Mary Njoroge', relationship: 'spouse', dob: '1992-04-12' },
-        { id: 'dep_2', name: 'Junior Njoroge', relationship: 'child', dob: '2018-08-20' }
-      ],
-      supplementaryCovers: [
-        {
-          planType: 'inpatient',
-          planTier: 'silver',
-          premium: 1200,
-          startDate: '2026-01-10',
-          status: 'ACTIVE'
-        },
-        {
-          planType: 'telemedicine',
-          planTier: 'bronze',
-          premium: 300,
-          startDate: '2026-01-10',
-          status: 'ACTIVE'
-        }
-      ]
-    },
-    {
-      id: 'usr_member2',
-      nationalId: encryptData('87654321'),
-      kraPin: encryptData('A112233445Y'),
-      phone: '+254798765432',
-      email: 'amina@gmail.com',
-      employerId: null, // Self-employed / Informal
-      shaStatus: 'REGISTERED',
-      grossIncome: 10000,
-      contributionBand: 300, // minimum KSh 300/mo
-      dependants: [],
-      supplementaryCovers: []
-    }
-  ],
-  employers: [
-    {
-      id: 'usr_employer1',
-      companyName: 'Maji Safi Kenya Ltd',
-      kraPin: 'P051122334X',
-      businessRegNo: 'CPR/2015/182049',
-      employeesCount: 15
-    }
-  ],
-  contributions: [
-    {
-      id: 'tx_mpesa001',
-      policyId: 'SHIF',
-      memberId: 'usr_member1',
-      employerId: 'usr_employer1',
-      amount: 1650,
-      period: 'June 2026',
-      paymentMethod: 'payroll_remittance',
-      transactionCode: 'RFG898JK10',
-      status: 'COMPLETED',
-      timestamp: '2026-06-08T09:12:00Z'
-    },
-    {
-      id: 'tx_mpesa002',
-      policyId: 'inpatient',
-      memberId: 'usr_member1',
-      employerId: null,
-      amount: 1200,
-      period: 'July 2026',
-      paymentMethod: 'mpesa',
-      transactionCode: 'SGK789AA92',
-      status: 'COMPLETED',
-      timestamp: '2026-07-02T14:45:00Z'
-    }
-  ],
-  claims: [
-    {
-      id: 'clm_001',
-      memberId: 'usr_member1',
-      memberName: 'Karanja Njoroge',
-      policyType: 'supplementary',
-      planType: 'inpatient',
-      amount: 15400,
-      dateOfService: '2026-07-10',
-      diagnosis: encryptData('Amoebic Dysentery'),
-      providerName: 'Nairobi West Hospital',
-      documentName: 'invoice_nairobi_west_772.pdf',
-      status: 'APPROVED',
-      statusHistory: [
-        {
-          status: 'SUBMITTED',
-          timestamp: '2026-07-11T10:00:00Z',
-          updatedBy: 'Karanja Njoroge',
-          comment: 'Submitted hospital invoice for outpatient treatment.'
-        },
-        {
-          status: 'UNDER_REVIEW',
-          timestamp: '2026-07-12T08:30:00Z',
-          updatedBy: 'Adjudicator Jane',
-          comment: 'Verifying with Nairobi West Hospital claim desk.'
-        },
-        {
-          status: 'APPROVED',
-          timestamp: '2026-07-12T14:20:00Z',
-          updatedBy: 'Adjudicator Jane',
-          comment: 'Invoice matches policy bounds. Approved for payout.'
-        }
-      ],
-      comments: 'Approved for direct payout.'
-    }
-  ],
-  consultations: [
-    {
-      id: 'con_001',
-      memberId: 'usr_member1',
-      memberName: 'Karanja Njoroge',
-      providerId: 'usr_doc1',
-      doctorName: 'Dr. Kiprop Bett',
-      date: '2026-07-08T15:00:00Z',
-      notes: encryptData('Patient complained of severe abdominal pains and diarrhea.'),
-      diagnosis: 'Amoebiasis suspected',
-      prescription: 'Metronidazole 400mg tabs for 5 days',
-      linkedClaimId: 'clm_001',
-      durationMinutes: 12
-    }
-  ],
-  auditLogs: [
-    {
-      id: 'aud_001',
-      timestamp: '2026-07-12T14:20:00Z',
-      action: 'CLAIM_APPROVE',
-      entityType: 'claim',
-      entityId: 'clm_001',
-      details: 'Approved claim clm_001 of KSh 15,400',
-      performedBy: 'Adjudicator Jane'
-    }
-  ]
-};
+// Repository Actions wrapping Prisma operations
 
-// Database Access Functions
-export function readDB(): DatabaseSchema {
-  try {
-    if (!fs.existsSync(DB_FILE)) {
-      writeDB(SEED_DATA);
-      return SEED_DATA;
-    }
-    const data = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(data) as DatabaseSchema;
-  } catch (error) {
-    console.error('Error reading JSON database, falling back to seed:', error);
-    return SEED_DATA;
-  }
-}
-
-export function writeDB(data: DatabaseSchema): void {
-  try {
-    const dir = path.dirname(DB_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (error) {
-    console.error('Error writing JSON database:', error);
-  }
-}
-
-// Append-only Immutable Audit Log Helper
-export function logAuditAction(
+// 1. Audit Logging (Immutable)
+export async function logAuditAction(
   action: string,
-  entityType: 'claim' | 'contribution' | 'member' | 'employer' | 'telemedicine',
+  entityType: string,
   entityId: string,
   details: string,
   performedBy: string
-): void {
-  const db = readDB();
-  const newLog: AuditLog = {
-    id: `aud_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`,
+): Promise<void> {
+  try {
+    await prisma.auditLog.create({
+      data: {
+        action,
+        entityType,
+        entityId,
+        details,
+        performedBy
+      }
+    });
+  } catch (error) {
+    console.error('Failed to log audit action:', error);
+  }
+}
+
+// 2. User & Auth operations
+export async function findUserByEmail(email: string) {
+  return prisma.user.findUnique({
+    where: { email }
+  });
+}
+
+export async function findUserByPhoneAndRole(phone: string, role: string) {
+  return prisma.user.findFirst({
+    where: { phone, role }
+  });
+}
+
+export async function createUser(data: {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  passwordHash: string;
+}) {
+  return prisma.user.create({ data });
+}
+
+// 3. Member Profile operations
+export async function getMemberById(id: string) {
+  return prisma.member.findUnique({
+    where: { id }
+  });
+}
+
+export async function findMemberByNationalId(nationalId: string) {
+  // Deterministic encryption lookup
+  const encryptedId = encryptData(nationalId.trim());
+  return prisma.member.findFirst({
+    where: { nationalId: encryptedId }
+  });
+}
+
+export async function createMemberProfile(data: {
+  id: string;
+  nationalId: string;
+  kraPin: string;
+  phone: string;
+  email: string;
+  employerId: string | null;
+  shaStatus: string;
+  grossIncome: number;
+  contributionBand: number;
+}) {
+  return prisma.member.create({
+    data: {
+      ...data,
+      dependants: [],
+      supplementaryCovers: []
+    }
+  });
+}
+
+export async function updateMemberProfile(id: string, data: any) {
+  return prisma.member.update({
+    where: { id },
+    data
+  });
+}
+
+// 4. Employer Profile operations
+export async function getEmployerById(id: string) {
+  return prisma.employer.findUnique({
+    where: { id }
+  });
+}
+
+export async function createEmployerProfile(data: {
+  id: string;
+  companyName: string;
+  kraPin: string;
+  businessRegNo: string;
+}) {
+  return prisma.employer.create({
+    data: {
+      ...data,
+      employeesCount: 0
+    }
+  });
+}
+
+export async function updateEmployerCount(id: string, countIncrement: number) {
+  return prisma.employer.update({
+    where: { id },
+    data: {
+      employeesCount: {
+        increment: countIncrement
+      }
+    }
+  });
+}
+
+// 5. Claims operations
+export async function createClaim(data: {
+  id: string;
+  memberId: string;
+  memberName: string;
+  policyType: string;
+  planType?: string;
+  amount: number;
+  dateOfService: string;
+  diagnosis: string;
+  providerName: string;
+  documentName: string;
+  status: string;
+  statusHistory: any;
+}) {
+  return prisma.claim.create({ data });
+}
+
+export async function getClaims(filters?: { memberId?: string; employerId?: string }) {
+  if (filters?.memberId) {
+    return prisma.claim.findMany({
+      where: { memberId: filters.memberId },
+      orderBy: { createdAt: 'desc' }
+    });
+  }
+
+  if (filters?.employerId) {
+    // Find all member IDs associated with this employer
+    const employees = await prisma.member.findMany({
+      where: { employerId: filters.employerId },
+      select: { id: true }
+    });
+    const employeeIds = employees.map((e) => e.id);
+    return prisma.claim.findMany({
+      where: { memberId: { in: employeeIds } },
+      orderBy: { createdAt: 'desc' }
+    });
+  }
+
+  return prisma.claim.findMany({
+    orderBy: { createdAt: 'desc' }
+  });
+}
+
+export async function updateClaimStatus(claimId: string, status: string, comment: string, updatedBy: string) {
+  const claim = await prisma.claim.findUnique({
+    where: { id: claimId }
+  });
+  if (!claim) throw new Error('Claim not found');
+
+  const history = Array.isArray(claim.statusHistory) ? (claim.statusHistory as any[]) : [];
+  const newHistoryEntry = {
+    status,
     timestamp: new Date().toISOString(),
-    action,
-    entityType,
-    entityId,
-    details,
-    performedBy
+    updatedBy,
+    comment
   };
-  db.auditLogs.push(newLog);
-  writeDB(db);
+
+  return prisma.claim.update({
+    where: { id: claimId },
+    data: {
+      status,
+      comments: comment,
+      statusHistory: [...history, newHistoryEntry]
+    }
+  });
+}
+
+// 6. Contributions & Payments
+export async function createContribution(data: {
+  policyId: string;
+  memberId: string;
+  employerId: string | null;
+  amount: number;
+  period: string;
+  paymentMethod: string;
+  transactionCode: string;
+  status: string;
+}) {
+  return prisma.contribution.create({ data });
+}
+
+// 7. Telemedicine Consultations
+export async function createConsultation(data: {
+  memberId: string;
+  memberName: string;
+  providerId: string;
+  doctorName: string;
+  notes: string;
+  diagnosis: string;
+  prescription: string;
+  durationMinutes: number;
+}) {
+  return prisma.consultation.create({ data });
 }

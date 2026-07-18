@@ -525,6 +525,717 @@
       "entityId": "usr_admin1",
       "details": "Logged in via phone OTP simulation",
       "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728123113_9064",
+      "timestamp": "2026-07-22T13:48:43.113Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728134549_8756",
+      "timestamp": "2026-07-22T13:48:54.549Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728136417_1594",
+      "timestamp": "2026-07-22T13:48:56.417Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728141463_8023",
+      "timestamp": "2026-07-22T13:49:01.463Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728146416_5457",
+      "timestamp": "2026-07-22T13:49:06.416Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728151443_3385",
+      "timestamp": "2026-07-22T13:49:11.443Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728156492_1298",
+      "timestamp": "2026-07-22T13:49:16.492Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728162121_2095",
+      "timestamp": "2026-07-22T13:49:22.121Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728166938_1754",
+      "timestamp": "2026-07-22T13:49:26.938Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728172121_3215",
+      "timestamp": "2026-07-22T13:49:32.121Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728177134_1210",
+      "timestamp": "2026-07-22T13:49:37.134Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728182143_6546",
+      "timestamp": "2026-07-22T13:49:42.143Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728188682_3935",
+      "timestamp": "2026-07-22T13:49:48.682Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728189186_2778",
+      "timestamp": "2026-07-22T13:49:49.186Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728192132_8460",
+      "timestamp": "2026-07-22T13:49:52.132Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728193134_3239",
+      "timestamp": "2026-07-22T13:49:53.134Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728197107_7712",
+      "timestamp": "2026-07-22T13:49:57.107Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728198330_1342",
+      "timestamp": "2026-07-22T13:49:58.330Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728202946_5345",
+      "timestamp": "2026-07-22T13:50:02.946Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728202969_5418",
+      "timestamp": "2026-07-22T13:50:02.969Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728203110_7668",
+      "timestamp": "2026-07-22T13:50:03.110Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728207114_3256",
+      "timestamp": "2026-07-22T13:50:07.114Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728208200_6033",
+      "timestamp": "2026-07-22T13:50:08.200Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728208219_1858",
+      "timestamp": "2026-07-22T13:50:08.219Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728212116_4900",
+      "timestamp": "2026-07-22T13:50:12.116Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728213162_7442",
+      "timestamp": "2026-07-22T13:50:13.162Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728213205_5276",
+      "timestamp": "2026-07-22T13:50:13.205Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728217177_8550",
+      "timestamp": "2026-07-22T13:50:17.177Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728218148_9573",
+      "timestamp": "2026-07-22T13:50:18.148Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728218161_4234",
+      "timestamp": "2026-07-22T13:50:18.161Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728222146_4690",
+      "timestamp": "2026-07-22T13:50:22.146Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728223137_5721",
+      "timestamp": "2026-07-22T13:50:23.137Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728223152_3955",
+      "timestamp": "2026-07-22T13:50:23.152Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728227135_9790",
+      "timestamp": "2026-07-22T13:50:27.135Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728228126_2752",
+      "timestamp": "2026-07-22T13:50:28.126Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728228140_4621",
+      "timestamp": "2026-07-22T13:50:28.140Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728233138_5782",
+      "timestamp": "2026-07-22T13:50:33.138Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728233151_7448",
+      "timestamp": "2026-07-22T13:50:33.151Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728238156_8377",
+      "timestamp": "2026-07-22T13:50:38.156Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728238170_2279",
+      "timestamp": "2026-07-22T13:50:38.170Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728243293_3075",
+      "timestamp": "2026-07-22T13:50:43.293Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728243341_9175",
+      "timestamp": "2026-07-22T13:50:43.341Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728243379_3698",
+      "timestamp": "2026-07-22T13:50:43.379Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728248147_4699",
+      "timestamp": "2026-07-22T13:50:48.147Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728253143_2148",
+      "timestamp": "2026-07-22T13:50:53.143Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728258146_8000",
+      "timestamp": "2026-07-22T13:50:58.146Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728303188_4819",
+      "timestamp": "2026-07-22T13:51:43.188Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728303227_4704",
+      "timestamp": "2026-07-22T13:51:43.227Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728303275_9696",
+      "timestamp": "2026-07-22T13:51:43.275Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728363200_8188",
+      "timestamp": "2026-07-22T13:52:43.200Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728363219_7441",
+      "timestamp": "2026-07-22T13:52:43.219Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728363246_7617",
+      "timestamp": "2026-07-22T13:52:43.246Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728398294_2455",
+      "timestamp": "2026-07-22T13:53:18.294Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728398338_4982",
+      "timestamp": "2026-07-22T13:53:18.338Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728398391_6751",
+      "timestamp": "2026-07-22T13:53:18.391Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728423669_8945",
+      "timestamp": "2026-07-22T13:53:43.669Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728423722_2350",
+      "timestamp": "2026-07-22T13:53:43.722Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728424535_4177",
+      "timestamp": "2026-07-22T13:53:44.535Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728483212_3340",
+      "timestamp": "2026-07-22T13:54:43.212Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728483269_9528",
+      "timestamp": "2026-07-22T13:54:43.269Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728483334_3310",
+      "timestamp": "2026-07-22T13:54:43.334Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728543179_7818",
+      "timestamp": "2026-07-22T13:55:43.179Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728543255_9872",
+      "timestamp": "2026-07-22T13:55:43.255Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728543303_7005",
+      "timestamp": "2026-07-22T13:55:43.303Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728603299_7461",
+      "timestamp": "2026-07-22T13:56:43.299Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728603351_8543",
+      "timestamp": "2026-07-22T13:56:43.351Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728603397_5601",
+      "timestamp": "2026-07-22T13:56:43.397Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728663267_9178",
+      "timestamp": "2026-07-22T13:57:43.267Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728663313_6481",
+      "timestamp": "2026-07-22T13:57:43.313Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728663357_3645",
+      "timestamp": "2026-07-22T13:57:43.357Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728709724_3337",
+      "timestamp": "2026-07-22T13:58:29.724Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728709776_8901",
+      "timestamp": "2026-07-22T13:58:29.776Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728709810_2104",
+      "timestamp": "2026-07-22T13:58:29.810Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728723254_3385",
+      "timestamp": "2026-07-22T13:58:43.254Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728723315_4183",
+      "timestamp": "2026-07-22T13:58:43.315Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728723370_9129",
+      "timestamp": "2026-07-22T13:58:43.370Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728783234_5598",
+      "timestamp": "2026-07-22T13:59:43.234Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728783309_8263",
+      "timestamp": "2026-07-22T13:59:43.309Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
+    },
+    {
+      "id": "aud_1784728783386_4982",
+      "timestamp": "2026-07-22T13:59:43.386Z",
+      "action": "LOGIN_OTP",
+      "entityType": "admin",
+      "entityId": "usr_admin1",
+      "details": "Logged in via phone OTP simulation",
+      "performedBy": "Adjudicator Jane"
     }
   ]
 }

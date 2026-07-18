@@ -1,0 +1,96 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String   @id
+  name         String
+  email        String   @unique
+  phone        String
+  role         String   // member, employer, admin, provider
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Member {
+  id               String   @id // matches User.id
+  nationalId       String   // encrypted in storage
+  kraPin           String   // encrypted in storage
+  phone            String
+  email            String
+  employerId       String?  // links to Employer.id
+  shaStatus        String   // UNREGISTERED, REGISTERED, ACTIVE
+  grossIncome      Float    @default(0)
+  contributionBand Float    @default(0)
+  dependants       Json     @default("[]") // JSON array of Dependant details
+  supplementaryCovers Json   @default("[]") // JSON array of SupplementaryCover details
+  createdAt        DateTime @default(now())
+}
+
+model Employer {
+  id             String   @id // matches User.id
+  companyName    String
+  kraPin         String
+  businessRegNo  String
+  employeesCount Int      @default(0)
+  createdAt      DateTime @default(now())
+}
+
+model Contribution {
+  id              String   @id @default(uuid())
+  policyId        String
+  memberId        String
+  employerId      String?
+  amount          Float
+  period          String
+  paymentMethod   String
+  transactionCode String   @unique
+  status          String   // PENDING, COMPLETED, FAILED
+  timestamp       DateTime @default(now())
+}
+
+model Claim {
+  id            String   @id
+  memberId      String
+  memberName    String
+  policyType    String   // SHIF, supplementary
+  planType      String?
+  amount        Float
+  dateOfService String
+  diagnosis     String   // encrypted in storage
+  providerName  String
+  documentName  String
+  status        String   // SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, PAID
+  statusHistory Json     @default("[]") // JSON array of status history entries
+  comments      String   @default("")
+  createdAt     DateTime @default(now())
+}
+
+model Consultation {
+  id              String   @id @default(uuid())
+  memberId        String
+  memberName      String
+  providerId      String   // doctor user id
+  doctorName      String
+  date            DateTime @default(now())
+  notes           String   // encrypted in storage
+  diagnosis       String
+  prescription    String
+  linkedClaimId   String?
+  durationMinutes Int      @default(0)
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  timestamp   DateTime @default(now())
+  action      String
+  entityType  String   // claim, contribution, member, employer, telemedicine
+  entityId    String
+  details     String
+  performedBy String
+}

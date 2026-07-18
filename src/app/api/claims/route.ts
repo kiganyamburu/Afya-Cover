@@ -1,33 +1,37 @@
 import { NextResponse } from 'next/server';
-import { readDB, writeDB, encryptData, logAuditAction, Claim, ClaimStatusHistory } from '@/lib/db';
+import { 
+  prisma, 
+  encryptData, 
+  logAuditAction, 
+  createClaim, 
+  getClaims, 
+  updateClaimStatus 
+} from '@/lib/db';
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const memberId = searchParams.get('memberId');
-    const employerId = searchParams.get('employerId');
+    const memberId = searchParams.get('memberId') || undefined;
+    const employerId = searchParams.get('employerId') || undefined;
     const includeAudits = searchParams.get('includeAudits') === 'true';
 
-    const db = readDB();
-    let filteredClaims = db.claims;
-
-    if (memberId) {
-      filteredClaims = filteredClaims.filter((c) => c.memberId === memberId);
-    } else if (employerId) {
-      // Find all members belonging to this employer
-      const employerMembers = db.members.filter((m) => m.employerId === employerId).map((m) => m.id);
-      filteredClaims = filteredClaims.filter((c) => employerMembers.includes(c.memberId));
-    }
+    // Query from PostgreSQL using repository wrapper
+    const claims = await getClaims({ memberId, employerId });
 
     if (includeAudits) {
+      // Query recent audit logs from Postgres
+      const auditLogs = await prisma.auditLog.findMany({
+        orderBy: { timestamp: 'desc' },
+        take: 50
+      });
       return NextResponse.json({
         success: true,
-        claims: db.claims,
-        auditLogs: db.auditLogs.slice().reverse()
+        claims,
+        auditLogs
       });
     }
 
-    return NextResponse.json({ success: true, claims: filteredClaims });
+    return NextResponse.json({ success: true, claims });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -46,36 +50,33 @@ export async function POST(request: Request) {
       documentName
     } = await request.json();
 
-    const db = readDB();
-    const user = db.users.find((u) => u.id === memberId);
+    const user = await prisma.user.findUnique({ where: { id: memberId } });
     const memberName = user ? user.name : 'Unknown Member';
 
     const claimId = `clm_${Date.now()}`;
-    const initialHistory: ClaimStatusHistory = {
+    const initialHistory = {
       status: 'SUBMITTED',
       timestamp: new Date().toISOString(),
       updatedBy: memberName,
-      comment: 'Claim submitted via online portal.'
+      comment: 'Claim submitted via provider desk.'
     };
 
-    const newClaim: Claim = {
+    const newClaim = await createClaim({
       id: claimId,
       memberId,
       memberName,
       policyType,
-      planType,
+      planType: planType || 'SHIF',
       amount: parseFloat(amount) || 0,
       dateOfService,
-      diagnosis: encryptData(diagnosis || 'Routine Checkup'), // compliance encryption
-      providerName: providerName || 'Local Medical Center',
+      diagnosis: encryptData(diagnosis || 'Routine Checkup'),
+      providerName: providerName || 'Nairobi West Hospital',
       documentName: documentName || 'receipt.pdf',
       status: 'SUBMITTED',
-      statusHistory: [initialHistory],
-      comments: ''
-    };
+      statusHistory: [initialHistory]
+    });
 
-    db.claims.push(newClaim);
-    logAuditAction(
+    await logAuditAction(
       'CLAIM_SUBMIT',
       'claim',
       claimId,
@@ -83,7 +84,6 @@ export async function POST(request: Request) {
       memberName
     );
 
-    writeDB(db);
     return NextResponse.json({ success: true, claim: newClaim });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -93,38 +93,24 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const { claimId, status, comment, updatedBy } = await request.json();
-    const db = readDB();
 
-    const claimIndex = db.claims.findIndex((c) => c.id === claimId);
-    if (claimIndex === -1) {
-      return NextResponse.json({ error: 'Claim not found' }, { status: 404 });
-    }
-
-    const claim = db.claims[claimIndex];
-    const oldStatus = claim.status;
-
-    // Append to status history
-    const newStatusHistory: ClaimStatusHistory = {
+    // Adjudicate claim status in PostgreSQL
+    const updatedClaim = await updateClaimStatus(
+      claimId,
       status,
-      timestamp: new Date().toISOString(),
-      updatedBy: updatedBy || 'System Administrator',
-      comment: comment || `Status changed from ${oldStatus} to ${status}.`
-    };
+      comment || `Status updated to ${status}.`,
+      updatedBy || 'System Administrator'
+    );
 
-    db.claims[claimIndex].status = status;
-    db.claims[claimIndex].statusHistory.push(newStatusHistory);
-    db.claims[claimIndex].comments = comment || claim.comments;
-
-    logAuditAction(
+    await logAuditAction(
       'CLAIM_STATUS_CHANGE',
       'claim',
       claimId,
-      `Changed status from ${oldStatus} to ${status}. Comment: ${comment}`,
+      `Changed status to ${status}. Comment: ${comment}`,
       updatedBy || 'System'
     );
 
-    writeDB(db);
-    return NextResponse.json({ success: true, claim: db.claims[claimIndex] });
+    return NextResponse.json({ success: true, claim: updatedClaim });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
