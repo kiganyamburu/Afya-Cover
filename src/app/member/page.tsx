@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Heart, LogOut, CheckCircle2, AlertCircle, ShieldCheck, Stethoscope, FileText, Plus, Trash2, Calendar, CreditCard, ChevronRight, Video, MessageSquare, Send, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Heart, LogOut, CheckCircle2, AlertCircle, ShieldCheck, Stethoscope, FileText, Plus, Trash2, Calendar, CreditCard, ChevronRight, Video, MessageSquare, Send, RefreshCw, User } from 'lucide-react';
 import SandboxPhone from '../components/SandboxPhone';
 
 export default function MemberPortal() {
@@ -18,6 +18,10 @@ export default function MemberPortal() {
   // Page Tab state
   const [activeTab, setActiveTab] = useState<'shif' | 'marketplace' | 'telemedicine' | 'claims'>('shif');
   const [dbUpdateTrigger, setDbUpdateTrigger] = useState(0);
+
+  const triggerDbUpdate = () => {
+    setDbUpdateTrigger((prev) => prev + 1);
+  };
 
   // SHA Enrollment Wizard State
   const [wizardStep, setWizardStep] = useState(1);

@@ -213,7 +213,7 @@ export default function AdminPortal() {
         </footer>
         
         {/* USSD simulator phone */}
-        <SandboxPhone onDatabaseUpdate={handleMpesaSuccess} />
+        <SandboxPhone onDatabaseUpdate={loadAdminData} />
       </div>
     );
   }

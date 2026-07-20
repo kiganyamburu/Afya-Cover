@@ -14,8 +14,14 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Afya Cover — Digital Health Insurance & Claims Platform",
-  description: "End-to-end digital health insurance enrollment and claims platform for the Kenyan market. Dynamic SHA/SHIF registration assistant, private coverage marketplace, telemedicine portal, and interactive USSD fallback simulator.",
-  viewport: "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  description: "End-to-end digital health insurance enrollment and claims platform for the Kenyan market. Dynamic SHA/SHIF registration assistant, private coverage marketplace, telemedicine portal, and interactive USSD fallback simulator."
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1.0,
+  maximumScale: 1.0,
+  userScalable: false
 };
 
 export default function RootLayout({

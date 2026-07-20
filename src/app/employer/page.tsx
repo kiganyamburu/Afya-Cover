@@ -12,6 +12,10 @@ export default function EmployerPortal() {
   const [claims, setClaims] = useState<any[]>([]);
   const [dbUpdateTrigger, setDbUpdateTrigger] = useState(0);
 
+  const triggerDbUpdate = () => {
+    setDbUpdateTrigger((prev) => prev + 1);
+  };
+
   // Auth Form State
   const [email, setEmail] = useState('hr@majisafi.co.ke');
   const [password, setPassword] = useState('hr123');
