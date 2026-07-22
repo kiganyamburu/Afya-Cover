@@ -62,7 +62,7 @@ Renders as a smartphone widget in the bottom-right corner of every screen.
 
 ---
 
-## 🔒 Trust, Security & Compliance
+##  Trust, Security & Compliance
 
 - **Kenya Data Protection Act 2019**: All PII (National ID, KRA PIN, patient consultation notes, and medical diagnoses) are encrypted in the local database file using mock secure buffers. Diagnoses are decrypted only within authorized Adjudicator and Provider desks.
 - **Auditability**: Operational state changes (SHA enrollments, remittances, status updates) write an immutable append-only record to `db.auditLogs`, visible inside the Adjudication dashboard log reader.
