@@ -8,7 +8,7 @@ Designed as a mobile-first, low-bandwidth tolerant MVP, the platform includes a 
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 To launch and run the project locally, follow these steps:
 
@@ -26,7 +26,7 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser to view 
 
 ---
 
-## 🎭 Sandbox Portal Guide & Demo Logins
+##  Sandbox Portal Guide & Demo Logins
 
 Afya Cover features four distinct portal scopes operating on a shared, persistent JSON database (`db.json`). Changes made in one portal update the database instantly and trigger SMS alerts on the simulated phone:
 
@@ -48,7 +48,7 @@ Afya Cover features four distinct portal scopes operating on a shared, persisten
 
 ---
 
-## 📱 Interactive USSD & SMS Simulator
+##  Interactive USSD & SMS Simulator
 
 Renders as a smartphone widget in the bottom-right corner of every screen. 
 
