@@ -1,4 +1,4 @@
-# Afya Cover — Digital Health Insurance & Claims Platform
+# Afya Cover: A digital Health Insurance & Claims Platform
 
 Afya Cover is a digital health insurance enrollment and claims platform built for the Kenyan market. It complies with Kenya's Social Health Authority (SHA) and its Social Health Insurance Fund (SHIF) (replacing NHIF as of October 2024), layers on optional private supplementary coverages, and manages end-to-end medical claims.
 
